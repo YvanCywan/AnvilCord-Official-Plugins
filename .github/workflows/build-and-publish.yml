@@ -43,6 +43,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 25
+
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Prepare Gradle version
@@ -62,9 +69,6 @@ jobs:
       - name: Build main project
         run: ./gradlew build -Pversion=${{ steps.gradle_version.outputs.version }} --stacktrace
 
-      - name: Build included Gradle plugin
-        run: ./gradlew -p anvilcord-gradle-plugin build -Pversion=${{ steps.gradle_version.outputs.version }} --stacktrace
-
       - name: Stage and upload Maven Central artifacts
         id: central_deployment
         shell: bash
@@ -80,15 +84,10 @@ jobs:
           ./gradlew publishAllPublicationsToCentralBundleRepository \
             -Pversion=${{ steps.gradle_version.outputs.version }} \
             --stacktrace --info
-          ./gradlew -p anvilcord-gradle-plugin publishAllPublicationsToCentralBundleRepository \
-            -Pversion=${{ steps.gradle_version.outputs.version }} \
-            --stacktrace --info
 
           mapfile -t repository_roots < <(find \
-            anvilcord-core \
-            anvilcord-discord \
-            anvilcord-starter \
-            anvilcord-gradle-plugin \
+            announcement \
+            dice-roll \
             -type d -path '*/build/publishing/centralBundle' -print | sort)
           bundle_path="$RUNNER_TEMP/anvilcord-central-bundle.zip"
           python3 - "$bundle_path" "${repository_roots[@]}" <<'PY'
@@ -238,5 +237,5 @@ jobs:
           fi
           gh release create "$RELEASE_TAG" \
             --repo "$GH_REPO" \
-            --title "AnvilCord $RELEASE_VERSION" \
+            --title "AnvilCord Official Plugins $RELEASE_VERSION" \
             --generate-notes
