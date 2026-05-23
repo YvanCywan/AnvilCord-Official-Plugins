@@ -1,20 +1,16 @@
 plugins {
-    id("java")
+    base
 }
 
-group = "com.studio-hebi"
-version = "1.0-SNAPSHOT"
+group = "io.github.yvancywan"
+version = gradle.startParameter.projectProperties["version"]
+    ?: gradle.startParameter.projectProperties["verison"]
+            ?: gradle.startParameter.projectProperties["anvilCordVersion"]
+            ?: providers.environmentVariable("ANVILCORD_VERSION").orNull
+            ?: providers.gradleProperty("version").orNull?.takeUnless { it.isBlank() || it == "0.0.0" }
+            ?: providers.gradleProperty("verison").orNull?.takeUnless { it.isBlank() }
+            ?: providers.gradleProperty("anvilCordVersion").orNull?.takeUnless { it.isBlank() }
+            ?: "0.0.1-SNAPSHOT"
 
-repositories {
-    mavenCentral()
-}
+description = "AnvilCord Official Plugins"
 
-dependencies {
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
