@@ -6,7 +6,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "AnvilCord-Official-Plugins"
+rootProject.name = "AnvilCord-Plugins"
 
 include(
     "announcement",

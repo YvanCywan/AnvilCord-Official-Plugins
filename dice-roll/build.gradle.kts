@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    id("anvilcord.maven-publish-conventions")
+    id("anvilcord-plugins.maven-publish-conventions")
 }
 
 repositories {

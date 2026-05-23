@@ -75,8 +75,6 @@ jobs:
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
         run: |
@@ -89,7 +87,7 @@ jobs:
             announcement \
             dice-roll \
             -type d -path '*/build/publishing/centralBundle' -print | sort)
-          bundle_path="$RUNNER_TEMP/anvilcord-central-bundle.zip"
+          bundle_path="$RUNNER_TEMP/anvilcord-plugins-central-bundle.zip"
           python3 - "$bundle_path" "${repository_roots[@]}" <<'PY'
           import os
           import sys
@@ -111,7 +109,7 @@ jobs:
           PY
 
           token="$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 | tr -d '\n')"
-          deployment_name="anvilcord-${{ steps.gradle_version.outputs.version }}"
+          deployment_name="anvilcord-plugins-${{ steps.gradle_version.outputs.version }}"
           encoded_name="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$deployment_name")"
           upload_response="$(curl --fail-with-body --show-error --silent \
             --request POST \
@@ -220,7 +218,7 @@ jobs:
             return 1
           }
 
-          publish_deployment "AnvilCord" "$DEPLOYMENT_ID"
+          publish_deployment "AnvilCord Plugins" "$DEPLOYMENT_ID"
 
       - name: Create GitHub release
         shell: bash
@@ -237,5 +235,5 @@ jobs:
           fi
           gh release create "$RELEASE_TAG" \
             --repo "$GH_REPO" \
-            --title "AnvilCord Official Plugins $RELEASE_VERSION" \
+            --title "AnvilCord Plugins $RELEASE_VERSION" \
             --generate-notes

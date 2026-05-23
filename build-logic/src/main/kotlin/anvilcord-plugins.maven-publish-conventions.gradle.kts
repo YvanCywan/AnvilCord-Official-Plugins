@@ -40,7 +40,7 @@ plugins.withId("java") {
                 pom {
                     name.set(project.name)
                     description.set(project.description.takeUnless { it.isNullOrBlank() } ?: rootProject.description)
-                    url.set("https://github.com/yvancywan/AnvilCord-Official-Plugins")
+                    url.set("https://github.com/yvancywan/AnvilCord-Plugins")
                     licenses {
                         license {
                             name.set("MIT License")
@@ -56,9 +56,9 @@ plugins.withId("java") {
                         }
                     }
                     scm {
-                        connection.set("scm:git:git://github.com/yvancywan/AnvilCord-Official-Plugins.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/yvancywan/AnvilCord-Official-Plugins.git")
-                        url.set("https://github.com/yvancywan/AnvilCord-Official-Plugins")
+                        connection.set("scm:git:git://github.com/yvancywan/AnvilCord-Plugins.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/yvancywan/AnvilCord-Plugins.git")
+                        url.set("https://github.com/yvancywan/AnvilCord-Plugins")
                     }
                 }
 
@@ -82,8 +82,8 @@ plugins.withId("java") {
     }
 
     extensions.configure<SigningExtension> {
-        val signingKey = findProperty("signingInMemoryKey")?.toString()
-        val signingPassword = findProperty("signingInMemoryKeyPassword")?.toString()
+        val signingKey = project.findProperty("signingInMemoryKey")?.toString()
+        val signingPassword = project.findProperty("signingInMemoryKeyPassword")?.toString()
 
         isRequired = gradle.startParameter.taskNames.any { taskName ->
             val task = taskName.substringAfterLast(':').lowercase()
@@ -91,9 +91,10 @@ plugins.withId("java") {
         }
 
         if (!signingKey.isNullOrBlank()) {
-            useInMemoryPgpKeys(signingKey, signingPassword)
+            useInMemoryPgpKeys(signingKey, signingPassword.orEmpty())
         }
 
         sign(extensions.getByType<PublishingExtension>().publications.getByName("maven"))
     }
 }
+
